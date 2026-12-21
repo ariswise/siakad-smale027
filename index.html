@@ -127,7 +127,7 @@
         <form id="formLoginAdmin" onsubmit="handleAdminLogin(event)" class="hidden space-y-4">
           <div>
             <h3 class="text-base font-extrabold text-slate-900">Login Admin</h3>
-            <p class="text-xs text-slate-500">Khusus Administrator / Guru BK SMALE 027.</p>
+            <p class="text-xs text-slate-500">Khusus Administrator</p>
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Username</label>
@@ -224,7 +224,8 @@
               <span class="font-bold text-slate-800">Keterangan:</span>
               <span class="inline-flex items-center gap-1"><i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-600"></i> Eligible</span>
               <span class="inline-flex items-center gap-1"><i data-lucide="x-circle" class="w-3.5 h-3.5 text-rose-500"></i> Tidak Eligible</span>
-              <span class="inline-flex items-center gap-1"><i data-lucide="hourglass" class="w-3.5 h-3.5 text-amber-500"></i> Verifikasi/Mutasi</span>
+              <span class="inline-flex items-center gap-1"><i data-lucide="hourglass" class="w-3.5 h-3.5 text-amber-500"></i> Verifikasi</span>
+              <span class="inline-flex items-center gap-1"><i data-lucide="arrow-left-right" class="w-3.5 h-3.5 text-purple-600"></i> Mutasi</span>
               <span class="inline-flex items-center gap-1"><i data-lucide="eye" class="w-3.5 h-3.5 text-blue-600"></i> Rincian & PDF</span>
               <span class="inline-flex items-center gap-1"><i data-lucide="sliders" class="w-3.5 h-3.5 text-indigo-600"></i> Edit Peringkat</span>
               <span class="inline-flex items-center gap-1"><i data-lucide="pencil" class="w-3.5 h-3.5 text-amber-600"></i> Edit Mapel</span>
@@ -444,8 +445,8 @@
                 <input id="manTahun" placeholder="cth: 2024/2025" class="w-full mt-1 px-3 py-2 rounded-lg border border-slate-300" />
               </div>
               <div class="flex items-end pb-2">
-                <label class="inline-flex items-center gap-2 font-bold text-amber-700 cursor-pointer">
-                  <input id="manIsMutasi" type="checkbox" onchange="toggleMutasiSection()" class="rounded border-amber-400 text-amber-600 focus:ring-amber-500" />
+                <label class="inline-flex items-center gap-2 font-bold text-purple-700 cursor-pointer">
+                  <input id="manIsMutasi" type="checkbox" onchange="toggleMutasiSection()" class="rounded border-purple-400 text-purple-600 focus:ring-purple-500" />
                   Tandai Semester Ini sebagai Siswa Mutasi
                 </label>
               </div>
@@ -453,10 +454,10 @@
 
             <div id="manualSubjectsGrid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2.5 pt-2 border-t border-slate-200"></div>
 
-            <div id="mutasiExtraBox" class="hidden p-4 rounded-xl bg-amber-50 border border-amber-200 space-y-2">
+            <div id="mutasiExtraBox" class="hidden p-4 rounded-xl bg-purple-50 border border-purple-200 space-y-2">
               <div class="flex items-center justify-between">
-                <h4 class="text-xs font-bold text-amber-900">Mata Pelajaran Khusus Sekolah Asal (Mutasi)</h4>
-                <button type="button" onclick="addMutasiExtraRow()" class="px-2.5 py-1 rounded-lg bg-amber-600 text-white font-bold text-[11px]">+ Tambah Mapel</button>
+                <h4 class="text-xs font-bold text-purple-900">Mata Pelajaran Khusus Sekolah Asal (Mutasi)</h4>
+                <button type="button" onclick="addMutasiExtraRow()" class="px-2.5 py-1 rounded-lg bg-purple-600 text-white font-bold text-[11px]">+ Tambah Mapel</button>
               </div>
               <div id="mutasiExtraRows" class="space-y-2"></div>
             </div>
@@ -831,18 +832,6 @@
       return Number(val + Number.EPSILON).toFixed(2);
     }
 
-    function updateConnectionBadge(online, text) {
-      const badge = document.getElementById('connectionBadge');
-      if (!badge) return;
-      if (online) {
-        badge.className = 'inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/30';
-        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span>${text || 'Terhubung Google Sheets'}`;
-      } else {
-        badge.className = 'inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/30';
-        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span>${text || 'Penyimpanan Lokal'}`;
-      }
-    }
-
     function persistRecords() {
       localStorage.setItem(STORAGE_KEYS.records, JSON.stringify(appState.records));
     }
@@ -994,7 +983,6 @@
         applyCompetitionRank(list);
         const sem = Number(ck.split('_')[0]);
         const clsNorm = ck.split('_').slice(1).join('_');
-        // Cari total penyebut terbesar yang pernah terkunci untuk kelas & semester ini
         let lockedClassTotal = list.length;
         Object.keys(appState.lockedRanks || {}).forEach(k => {
           if (k.endsWith(`_S${sem}_C`) && appState.lockedRanks[k]?.kelasNorm === clsNorm) {
@@ -1012,7 +1000,6 @@
       Object.entries(semParallelPop).forEach(([semStr, list]) => {
         applyCompetitionRank(list);
         const sem = Number(semStr);
-        // Cari total penyebut terbesar yang pernah terkunci untuk paralel semester ini
         let lockedParallelTotal = list.length;
         Object.keys(appState.lockedRanks || {}).forEach(k => {
           if (k.endsWith(`_S${sem}_P`)) {
@@ -1024,17 +1011,6 @@
           const lock = appState.lockedRanks?.[`${item.nis}_S${sem}_P`];
           sd.parallelRank = lock ? lock.rank : item.rank;
           sd.parallelTotal = lock ? Math.max(Number(lock.total || 0), lockedParallelTotal) : lockedParallelTotal;
-        });
-      });
-
-      Object.entries(semParallelPop).forEach(([semStr, list]) => {
-        applyCompetitionRank(list);
-        const sem = Number(semStr);
-        list.forEach(item => {
-          const sd = studentsMap[item.nis].semData[sem];
-          const lock = appState.lockedRanks?.[`${item.nis}_S${sem}_P`];
-          sd.parallelRank = lock ? lock.rank : item.rank;
-          sd.parallelTotal = lock ? Math.max(lock.total, list.length) : list.length;
         });
       });
 
@@ -1107,6 +1083,7 @@
       await showLoading('Memverifikasi Akun Siswa...', 'Mengambil data rapor & peringkat...');
       try {
         if ((appState.config.gasUrl || '').trim()) {
+          updateConnectionBadge('connecting', 'Menghubungkan ke Google Sheets...');
           const res = await callGasPost({ action: 'loginSiswa', nis, nisn });
           if (res.status === 'success') {
             appState.records = res.records || [];
@@ -1117,8 +1094,9 @@
               appState.config = { ...appState.config, ...res.config, subjects: keptSubjects, deletedLogs: mergedLogs };
             }
             if (res.lockedRanks) appState.lockedRanks = res.lockedRanks;
-            updateConnectionBadge(true);
+            updateConnectionBadge('online', 'Terhubung ke Google Sheets');
           } else {
+            updateConnectionBadge('offline', 'Login gagal');
             showToast(res.message || 'NIS atau NISN tidak ditemukan.', 'error');
             return;
           }
@@ -1139,6 +1117,7 @@
         document.getElementById('btnLogout').classList.remove('hidden');
         renderStudentPortal();
       } catch (err) {
+        updateConnectionBadge('offline', 'Belum terhubung ke Google Sheets');
         showToast('Gagal login: ' + err.message, 'error');
       } finally {
         hideLoading();
@@ -1163,6 +1142,7 @@
 
         if ((appState.config.gasUrl || '').trim()) {
           try {
+            updateConnectionBadge('connecting', 'Menghubungkan ke Google Sheets...');
             const res = await callGasPost({ action: 'getAllData' });
             if (res.status === 'success') {
               appState.records = res.records || [];
@@ -1179,10 +1159,10 @@
               persistTka();
               persistConfig();
               persistLockedRanks();
-              updateConnectionBadge(true, 'Terhubung Google Sheets');
+              updateConnectionBadge('online', 'Terhubung ke Google Sheets');
             }
           } catch (syncErr) {
-            updateConnectionBadge(false, 'Penyimpanan Lokal');
+            updateConnectionBadge('offline', 'Penyimpanan Lokal');
             showToast('Menggunakan data lokal sementara: ' + syncErr.message, 'warning');
           }
         }
@@ -1235,7 +1215,7 @@
         getMutasiExtraScores(nis, s).forEach(ex => {
           if (ex.mapel && !extraSeen.has(ex.mapel)) {
             extraSeen.add(ex.mapel);
-            allMapels.push({ code: `MUT_${ex.mapel}`, name: `${ex.mapel} (Mutasi)` });
+            allMapels.push({ code: `MUT_${ex.mapel}`, name: `${ex.kode ? ex.kode + ' - ' : ''}${ex.mapel} (Mutasi)` });
           }
         });
       }
@@ -1244,6 +1224,8 @@
         const vals = [];
         const tds = [1, 2, 3, 4, 5].map(s => {
           const sd = st.semData[s];
+          const isMut = !!sd?.isMutasi;
+          const mutCls = isMut ? 'bg-purple-50 text-purple-900' : '';
           let v = sd ? sd.nilai[m.code] : null;
           if (m.code.startsWith('MUT_')) {
             const label = m.code.replace('MUT_', '');
@@ -1252,9 +1234,9 @@
           }
           if (isValidScore(v)) {
             vals.push(Number(v));
-            return `<td class="px-2 py-2 text-center">${Number(v)}</td>`;
+            return `<td class="px-2 py-2 text-center ${mutCls}">${Number(v)}</td>`;
           }
-          return `<td class="px-2 py-2 text-center text-slate-400">-</td>`;
+          return `<td class="px-2 py-2 text-center ${isMut ? 'bg-purple-50 text-purple-400' : 'text-slate-400'}">-</td>`;
         }).join('');
         const avgRow = vals.length > 0 ? fmtNum(vals.reduce((a, b) => a + b, 0) / vals.length) : '-';
         return `<tr class="hover:bg-slate-50"><td class="px-2 py-2 text-center text-slate-400">${idx + 1}</td><td class="px-3 py-2 font-medium text-slate-800">${m.name}</td>${tds}<td class="px-2 py-2 text-center font-bold">${avgRow}</td></tr>`;
@@ -1262,19 +1244,29 @@
 
       const avgTds = [1, 2, 3, 4, 5].map(s => {
         const sd = st.semData[s];
-        return `<td class="px-2 py-2 text-center font-bold">${sd && sd.avg !== null ? fmtNum(sd.avg) : '-'}</td>`;
+        const isMut = !!sd?.isMutasi;
+        return `<td class="px-2 py-2 text-center font-bold ${isMut ? 'bg-purple-100 text-purple-900' : ''}">${sd && sd.avg !== null ? fmtNum(sd.avg) : '-'}</td>`;
       }).join('');
 
       const classRankTds = [1, 2, 3, 4, 5].map(s => {
         const sd = st.semData[s];
+        const isMut = !!sd?.isMutasi;
         const txt = sd?.classRankStr || (sd?.classRank ? `${sd.classRank} / ${sd.classTotal}` : '-');
-        return `<td class="px-2 py-2 text-center">${sd?.isMutasi ? 'Mutasi' : txt}</td>`;
+        return `<td class="px-2 py-2 text-center ${isMut ? 'bg-purple-100 text-purple-800 font-semibold' : ''}">${isMut ? 'Mutasi' : txt}</td>`;
       }).join('');
 
       const parRankTds = [1, 2, 3, 4, 5].map(s => {
         const sd = st.semData[s];
+        const isMut = !!sd?.isMutasi;
         const txt = sd?.parallelRankStr || (sd?.parallelRank ? `${sd.parallelRank} / ${sd.parallelTotal}` : '-');
-        return `<td class="px-2 py-2 text-center">${sd?.isMutasi ? 'Mutasi' : txt}</td>`;
+        return `<td class="px-2 py-2 text-center ${isMut ? 'bg-purple-100 text-purple-800 font-semibold' : ''}">${isMut ? 'Mutasi' : txt}</td>`;
+      }).join('');
+
+      const semHeaderThs = [1, 2, 3, 4, 5].map(s => {
+        const isMut = !!st.semData[s]?.isMutasi;
+        return isMut
+          ? `<th class="px-2 py-2 text-center bg-purple-700 text-white" title="Semester Mutasi">Sem ${s}</th>`
+          : `<th class="px-2 py-2 text-center">Sem ${s}</th>`;
       }).join('');
 
       const chartsHtml = isStudentView ? `
@@ -1313,11 +1305,7 @@
                 <tr>
                   <th class="px-2 py-2 text-center w-8">No</th>
                   <th class="px-3 py-2">Mata Pelajaran</th>
-                  <th class="px-2 py-2 text-center">Sem 1</th>
-                  <th class="px-2 py-2 text-center">Sem 2</th>
-                  <th class="px-2 py-2 text-center">Sem 3</th>
-                  <th class="px-2 py-2 text-center">Sem 4</th>
-                  <th class="px-2 py-2 text-center">Sem 5</th>
+                  ${semHeaderThs}
                   <th class="px-2 py-2 text-center">Rerata</th>
                 </tr>
               </thead>
@@ -1598,11 +1586,16 @@
              <td class="px-3 py-2.5 text-center whitespace-nowrap font-semibold">${pRank}</td>`
           : `<td class="px-3 py-2.5 text-center whitespace-nowrap font-semibold">${eRank}</td>`;
 
+        const hasMutasi = [1, 2, 3, 4, 5].some(s => !!st.semData[s]?.isMutasi);
+        const mutasiBadge = hasMutasi
+          ? `<span title="Siswa Mutasi" class="inline-flex items-center justify-center ml-1.5 w-5 h-5 rounded-full bg-purple-100 text-purple-700 align-middle"><i data-lucide="arrow-left-right" class="w-3 h-3"></i></span>`
+          : '';
+
         return `
           <tr class="hover:bg-blue-50/40 text-xs">
             <td class="px-3 py-2.5 text-center text-slate-500">${idx + 1}</td>
             <td class="px-3 py-2.5 whitespace-nowrap font-mono">${st.nis} / ${st.nisn}</td>
-            <td class="px-3 py-2.5 font-semibold text-slate-900">${st.nama}</td>
+            <td class="px-3 py-2.5 font-semibold text-slate-900">${st.nama}${mutasiBadge}</td>
             <td class="px-3 py-2.5 text-center whitespace-nowrap">${isPerSem && sd?.kelas ? sd.kelas : st.kelas}</td>
             <td class="px-3 py-2.5 text-center">${st.eligibleSemCount}</td>
             <td class="px-3 py-2.5 text-center min-w-[115px] whitespace-nowrap font-bold text-blue-700">${avgDisplay}</td>
@@ -1759,7 +1752,6 @@
           backupTka
         }, reason);
 
-        // Hapus langsung dari state lokal agar langsung hilang di tabel utama tanpa perlu sinkron ulang
         appState.records = appState.records.filter(r => String(r.nis || '').trim() !== nis);
         persistRecords();
         persistLockedRanks();
@@ -2050,6 +2042,7 @@
         persistConfig();
 
         if ((appState.config.gasUrl || '').trim()) {
+          updateConnectionBadge('connecting', 'Menyinkronkan leger ke Google Sheets...');
           const mergedRowsToSync = rows.map(r => recMap[r.id_unik]);
           const batchSize = 350;
           for (let i = 0; i < mergedRowsToSync.length; i += batchSize) {
@@ -2063,7 +2056,7 @@
           if (restoredCount > 0) {
             await callGasPost({ action: 'saveEligibleConfig', config: appState.config });
           }
-          updateConnectionBadge(true, 'Terhubung Google Sheets');
+          updateConnectionBadge('online', 'Terhubung ke Google Sheets');
         }
 
         appState.pendingLegerRows = [];
@@ -2073,6 +2066,7 @@
         const extraMsg = restoredCount > 0 ? ` & ${restoredCount} siswa mutasi dari Log otomatis dipulihkan.` : '.';
         showToast(`Berhasil menggabungkan ${rows.length} baris leger${extraMsg}`, 'success');
       } catch (err) {
+        updateConnectionBadge('offline', 'Gagal sinkron ke Google Sheets');
         showToast('Data tersimpan lokal, namun gagal sinkron ke GAS: ' + err.message, 'warning');
       } finally {
         hideLoading();
@@ -2149,9 +2143,9 @@
       const div = document.createElement('div');
       div.className = 'grid grid-cols-12 gap-2 mutasi-row';
       div.innerHTML = `
-        <input value="${kode}" placeholder="Kode" class="col-span-3 sm:col-span-2 px-2.5 py-1.5 rounded-lg border border-amber-300 bg-white uppercase font-mono mutasi-kode" />
-        <input value="${mapel}" placeholder="Nama Mapel Sekolah Asal" class="col-span-5 sm:col-span-6 px-2.5 py-1.5 rounded-lg border border-amber-300 bg-white mutasi-mapel" />
-        <input value="${skor}" type="number" step="0.01" placeholder="Nilai" class="col-span-3 px-2.5 py-1.5 rounded-lg border border-amber-300 bg-white mutasi-skor" />
+        <input value="${kode}" placeholder="Kode" class="col-span-3 sm:col-span-2 px-2.5 py-1.5 rounded-lg border border-purple-300 bg-white uppercase font-mono mutasi-kode" />
+        <input value="${mapel}" placeholder="Nama Mapel Sekolah Asal" class="col-span-5 sm:col-span-6 px-2.5 py-1.5 rounded-lg border border-purple-300 bg-white mutasi-mapel" />
+        <input value="${skor}" type="number" step="0.01" placeholder="Nilai" class="col-span-3 px-2.5 py-1.5 rounded-lg border border-purple-300 bg-white mutasi-skor" />
         <button type="button" onclick="this.parentElement.remove()" class="col-span-1 text-rose-600 font-bold">✕</button>
       `;
       document.getElementById('mutasiExtraRows').appendChild(div);
@@ -2679,60 +2673,6 @@
         }
       } catch (err) {
         updateConnectionBadge('offline', 'Belum terhubung ke Google Sheets');
-      }
-    }
-
-    async function syncFromGas() {
-      if (!(appState.config.gasUrl || '').trim()) {
-        showToast('URL GAS belum diatur di Tab Pengaturan.', 'warning');
-        return;
-      }
-      await showLoading('Menyinkronkan Data dari Google Sheets...');
-      try {
-        const res = await callGasPost({ action: 'getAllData' });
-        if (res.status === 'success') {
-          appState.records = res.records || [];
-          appState.tkaRecords = res.tkaRecords || [];
-          if (res.config) {
-            const mergedLogs = mergeDeletedLogs(appState.config.deletedLogs, res.config.deletedLogs);
-            const keptSubjects = Array.isArray(res.config.subjects) && res.config.subjects.length > 0 ? res.config.subjects : appState.config.subjects;
-            appState.config = { ...appState.config, ...res.config, subjects: keptSubjects, deletedLogs: mergedLogs };
-          }
-          if (res.lockedRanks) {
-            appState.lockedRanks = { ...appState.lockedRanks, ...res.lockedRanks };
-          }
-          persistRecords(); persistTka(); persistConfig(); persistLockedRanks();
-          updateConnectionBadge(true);
-          renderSubjectsManager();
-          renderManualSubjectsGrid();
-          refreshAllDashboardViews();
-          showToast('Sinkronisasi data berhasil.', 'success');
-        }
-      } catch (err) {
-        showToast('Gagal sinkron: ' + err.message, 'error');
-      } finally {
-        hideLoading();
-      }
-    }
-
-    async function autoPingGas() {
-      const url = (appState.config.gasUrl || DEFAULT_GAS_URL || '').trim();
-      if (!url) return;
-      try {
-        const res = await callGasPost({ action: 'ping' });
-        if (res && res.status === 'success') {
-          if (res.config) {
-            const mergedLogs = mergeDeletedLogs(appState.config.deletedLogs, res.config.deletedLogs);
-            const keptSubjects = Array.isArray(res.config.subjects) && res.config.subjects.length > 0 ? res.config.subjects : appState.config.subjects;
-            appState.config = { ...appState.config, ...res.config, subjects: keptSubjects, deletedLogs: mergedLogs, gasUrl: url };
-            persistConfig();
-          }
-          updateConnectionBadge(true, 'Terhubung Google Sheets');
-        } else {
-          updateConnectionBadge(false, 'Penyimpanan Lokal');
-        }
-      } catch (err) {
-        updateConnectionBadge(false, 'Penyimpanan Lokal');
       }
     }
 
