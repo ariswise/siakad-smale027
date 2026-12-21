@@ -1741,7 +1741,7 @@
         const backupMutasi = appState.config.mutasiStudents?.[nis] || null;
         const backupTka = appState.tkaRecords.find(t => String(t.nis || '').trim() === nis) || null;
 
-        recordDeletedStudentLog({
+        const logEntry = recordDeletedStudentLog({
           nis: target.nis,
           nisn: target.nisn,
           nama: target.nama,
@@ -1760,8 +1760,7 @@
 
         if ((appState.config.gasUrl || '').trim()) {
           updateConnectionBadge('connecting', 'Menyinkronkan penghapusan siswa...');
-          await callGasPost({ action: 'deleteStudent', nis, lockedRanks: appState.lockedRanks });
-          await callGasPost({ action: 'saveEligibleConfig', config: appState.config, lockedRanks: appState.lockedRanks });
+          await callGasPost({ action: 'deleteStudent', nis, lockedRanks: appState.lockedRanks, logEntry });
           updateConnectionBadge('online', 'Terhubung ke Google Sheets');
         }
         showToast(`${target.nama} dihapus & dicatat di Log. Jumlah siswa & peringkat tetap terkunci.`, 'success');
@@ -1783,7 +1782,7 @@
       const timestamp = new Date().toLocaleString('id-ID', {
         day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
       });
-      logs.unshift({
+      const entry = {
         id: 'DEL_' + Date.now(),
         waktu: timestamp,
         nis: String(studentInfo.nis || '-'),
@@ -1795,10 +1794,12 @@
         backupRecords: studentInfo.backupRecords || [],
         backupMutasi: studentInfo.backupMutasi || null,
         backupTka: studentInfo.backupTka || null
-      });
+      };
+      logs.unshift(entry);
       appState.config.deletedLogs = logs;
       persistConfig();
       renderDeletedStudentLogs();
+      return entry;
     }
 
     async function restoreDeletedStudent(logId) {
@@ -1841,7 +1842,7 @@
           if (entry.backupTka) {
             await callGasPost({ action: 'upsertTkaSingle', record: entry.backupTka });
           }
-          await callGasPost({ action: 'saveEligibleConfig', config: appState.config });
+          await callGasPost({ action: 'removeDeletedLog', logId });
         }
 
         refreshAllDashboardViews();
@@ -1887,7 +1888,7 @@
         persistConfig();
         renderDeletedStudentLogs();
         if ((appState.config.gasUrl || '').trim()) {
-          await callGasPost({ action: 'saveEligibleConfig', config: appState.config });
+          await callGasPost({ action: 'clearDeletedLogs' });
         }
         showToast('Log catatan siswa dihapus berhasil dibersihkan.', 'success');
       } finally {
